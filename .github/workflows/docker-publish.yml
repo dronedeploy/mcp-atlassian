@@ -30,22 +30,22 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: dronedeploy/actions-checkout@dd-v7
 
       - name: Set up QEMU
-        uses: docker/setup-qemu-action@v3
+        uses: dronedeploy/docker-setup-qemu-action@dd-v4
         with:
           platforms: arm64,amd64
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: dronedeploy/docker-setup-buildx-action@dd-v4
 
       # Authenticate to Google Cloud (for DroneDeploy GAR)
       # This will only work if the repo is in dronedeploy org with workload identity configured
       - name: Authenticate to Google Cloud Platform
         id: auth
         if: github.repository_owner == 'dronedeploy'
-        uses: dronedeploy/google-github-actions-auth@v2
+        uses: dronedeploy/google-github-actions-auth@dd-v3
         with:
           token_format: access_token
           workload_identity_provider: projects/485676764037/locations/global/workloadIdentityPools/dronedeploy-github-actions/providers/dronedeploy-github-actions
@@ -55,7 +55,7 @@ jobs:
       # Docker login to Google Artifact Registry (DroneDeploy internal)
       - name: Docker login to GAR
         if: github.repository_owner == 'dronedeploy' && steps.auth.outputs.access_token
-        uses: dronedeploy/docker-login-action@v3
+        uses: dronedeploy/docker-login-action@dd-v4
         with:
           registry: ${{ env.GAR_REGISTRY }}/${{ env.GAR_PROJECT }}/${{ env.GAR_REPOSITORY }}
           username: oauth2accesstoken
@@ -64,7 +64,7 @@ jobs:
       # Fallback: GitHub Container Registry (for personal forks)
       - name: Log in to GitHub Container Registry
         if: github.repository_owner != 'dronedeploy'
-        uses: docker/login-action@v3
+        uses: dronedeploy/docker-login-action@dd-v4
         with:
           registry: ${{ env.GHCR_REGISTRY }}
           username: ${{ github.actor }}
@@ -73,7 +73,7 @@ jobs:
       # Extract metadata (tags, labels) for Docker
       - name: Extract Docker metadata
         id: meta
-        uses: docker/metadata-action@v5
+        uses: dronedeploy/docker-metadata-action@dd-v6
         with:
           images: |
             ${{ env.GAR_IMAGE }}
@@ -94,7 +94,7 @@ jobs:
 
       - name: Build and push Docker image
         id: docker_build
-        uses: docker/build-push-action@v5
+        uses: dronedeploy/docker-build-push-action@dd-v7
         with:
           context: .
           platforms: linux/amd64,linux/arm64

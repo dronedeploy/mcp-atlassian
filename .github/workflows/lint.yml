@@ -10,10 +10,10 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: dronedeploy/actions-checkout@dd-v7
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: dronedeploy/actions-setup-python@dd-v7
         with:
           python-version: '3.10'
           cache: 'pip'
